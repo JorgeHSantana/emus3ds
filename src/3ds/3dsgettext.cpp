@@ -99,7 +99,7 @@ namespace
 	void loadTranslations(char const *const language_)
 	{
 		char path[64];
-		std::sprintf(path, "romfs:/locale/%s/emus3ds.mo", language_);
+		std::snprintf(path, sizeof(path), "romfs:/locale/%s/emus3ds.mo", language_);
 
 		FILE *file = fopen(path, "rb");
 		if (file == NULL) return;

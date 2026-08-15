@@ -27,7 +27,15 @@ int snd3dsMinLoopBuffer = 1;
 int snd3dsMaxLoopBuffer = 2;
 
 
+// Samples per channel: one second of ring at the maximum sample rate.
 #define SAMPLEBUFFER_SIZE 44100
+
+// Total bytes of the single allocation backing both channels:
+// SAMPLEBUFFER_SIZE samples x 2 channels x 2 bytes per 16-bit sample.
+// Named so the byte count is stated once instead of being respelled at
+// each use - one of those spellings was wrapped in sizeof() and silently
+// became 4.
+#define SOUND_BUFFER_BYTES (SAMPLEBUFFER_SIZE * 2 * 2)
 
 
 //---------------------------------------------------------
@@ -165,7 +173,7 @@ void snd3dsMixSamples()
     t3dsStartTiming(43, "Mix-Flush");
     blockCount++;
     if (blockCount % MIN_FORWARD_BLOCKS == 0)
-        CSND_FlushDataCache(snd3DS.fullBuffers, SAMPLEBUFFER_SIZE * 2 * 2);
+        CSND_FlushDataCache(snd3DS.fullBuffers, SOUND_BUFFER_BYTES);
     t3dsEndTiming(43);
 }
 
@@ -345,10 +353,10 @@ bool snd3dsInitialize()
 
     // Initialize the sound buffers
     //
-    snd3DS.fullBuffers = (short *)linearAlloc(SAMPLEBUFFER_SIZE * 2 * 2);
-	snd3DS.leftBuffer = &snd3DS.fullBuffers[0];
-	snd3DS.rightBuffer = &snd3DS.fullBuffers[SAMPLEBUFFER_SIZE];
-    memset(snd3DS.fullBuffers, 0, sizeof(SAMPLEBUFFER_SIZE * 2 * 2));
+    // Check before use: the three lines below all dereference this, so the
+    // guard has to come first - it used to sit after them and could never
+    // have fired.
+    snd3DS.fullBuffers = (short *)linearAlloc(SOUND_BUFFER_BYTES);
 
     if (!snd3DS.fullBuffers)
     {
@@ -356,6 +364,15 @@ bool snd3dsInitialize()
         snd3dsFinalize();
         return false;
     }
+
+	snd3DS.leftBuffer = &snd3DS.fullBuffers[0];
+	snd3DS.rightBuffer = &snd3DS.fullBuffers[SAMPLEBUFFER_SIZE];
+
+    // A byte count, not sizeof() of the expression - sizeof(SAMPLEBUFFER_SIZE
+    // * 2 * 2) is the size of an int, so this used to clear 4 bytes out of
+    // 176400 and left the rest of the ring holding whatever linearAlloc
+    // returned. CSND plays the buffer immediately, so that was audible.
+    memset(snd3DS.fullBuffers, 0, SOUND_BUFFER_BYTES);
 
 #ifndef EMU_RELEASE
     printf ("snd3dsInit - Allocate L/R buffers\n");

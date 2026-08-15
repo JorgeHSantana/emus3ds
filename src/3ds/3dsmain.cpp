@@ -314,22 +314,36 @@ bool emulatorSettingsSave(bool includeGlobalSettings, bool includeGameSettings, 
         ui3dsDrawStringWithNoWrapping(50 + widthAdjust, 140, 270 + widthAdjust, 154, 0x3f7fff, HALIGN_CENTER, getText("保存设置到SD卡..."));
     }
 
+    // Both writes are attempted even if the first fails, so a broken
+    // per-game file does not also cost the user their global settings.
+    bool ok = true;
+
     if (includeGameSettings)
     {
-        impl3dsReadWriteSettingsByGame(true);
+        if (!impl3dsReadWriteSettingsByGame(true))
+            ok = false;
     }
 
     if (includeGlobalSettings)
     {
-        impl3dsReadWriteSettingsGlobal(true);
+        if (!impl3dsReadWriteSettingsGlobal(true))
+            ok = false;
     }
 
     if (showMessage)
     {
         ui3dsDrawRect(50 + widthAdjust, 140, 270 + widthAdjust, 154, 0x000000);
+
+        if (!ok)
+        {
+#define getText getTextFromMap
+            ui3dsDrawStringWithNoWrapping(50 + widthAdjust, 140, 270 + widthAdjust, 154,
+                0xff3f3f, HALIGN_CENTER, getText("保存设置失败!"));
+#undef getText
+        }
     }
 
-    return true;
+    return ok;
 }
 
 
@@ -571,20 +585,20 @@ void menuPause()
             int slot = selection - 2000;
             char text[200];
 #define getText getTextFromMap
-            sprintf(text, getText("保存到存档位 %d...\n请稍后"), slot);
+            snprintf(text, sizeof(text), getText("保存到存档位 %d...\n请稍后"), slot);
             menu3dsShowDialog(getText("即时存档"), text, Themes[settings3DS.Theme].dialogColorInfo, NULL, -1, true);
             bool result = impl3dsSaveState(slot);
             menu3dsHideDialog();
 
             if (result)
             {
-                sprintf(text, getText("存档位 %d 保存完成."), slot);
+                snprintf(text, sizeof(text), getText("存档位 %d 保存完成."), slot);
                 result = menu3dsShowDialog(getText("即时存档"), text, Themes[settings3DS.Theme].dialogColorSuccess, optionsForOk, -1, true);
                 menu3dsHideDialog();
             }
             else
             {
-                sprintf(text, getText("无法保存到存档位 %d!"), slot);
+                snprintf(text, sizeof(text), getText("无法保存到存档位 %d!"), slot);
                 result = menu3dsShowDialog(getText("即时存档"), text, Themes[settings3DS.Theme].dialogColorWarn, optionsForOk, -1, true);
                 menu3dsHideDialog();
             }
@@ -606,7 +620,7 @@ void menuPause()
             }
             else
             {
-                sprintf(text, getText("无法加载存档位 %d!"), slot);
+                snprintf(text, sizeof(text), getText("无法加载存档位 %d!"), slot);
                 menu3dsShowDialog(getText("即时存档"), text, Themes[settings3DS.Theme].dialogColorWarn, optionsForOk, -1, true);
 #undef getText
                 menu3dsHideDialog();

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: High compatibility emulators for 3DS R2\n"
 "Report-Msgid-Bugs-To: gmtianya@gmail.com\n"
-"POT-Creation-Date: 2025-09-25 16:58+0800\n"
+"POT-Creation-Date: 2026-08-15 18:36-0300\n"
 "PO-Revision-Date: 2024-11-04 11:46+0800\n"
 "Last-Translator: R-YaTian\n"
 "Language-Team: none\n"
@@ -55,19 +55,21 @@ msgstr "  Font"
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:160
 #: src/cores/picodrive/3ds/3dsimpl.cpp:201
 msgid "用于用户界面的字体(仅适用于ASCII字符)"
-msgstr "The font used for the user interface. (Only ASCII characters are supported)"
+msgstr ""
+"The font used for the user interface. (Only ASCII characters are supported)"
 
+#. Do not modify
 #: src/3ds/3dsmain.cpp:133 src/cores/temperpce/3ds/3dsimpl.cpp:285
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:290
 #: src/cores/picodrive/3ds/3dsimpl.cpp:314
 msgid "  退出"
 msgstr "  Exit"
 
-#: src/3ds/3dsmain.cpp:145 src/3ds/3dsmain.cpp:472 src/3ds/3dsmain.cpp:521
+#: src/3ds/3dsmain.cpp:145 src/3ds/3dsmain.cpp:486 src/3ds/3dsmain.cpp:535
 msgid "金手指"
 msgstr "cheats"
 
-#: src/3ds/3dsmain.cpp:161 src/3ds/3dsmain.cpp:394
+#: src/3ds/3dsmain.cpp:161 src/3ds/3dsmain.cpp:408
 msgid "加载 ROM"
 msgstr "Load ROM"
 
@@ -79,129 +81,139 @@ msgstr "Loading... this may take a while."
 msgid "保存设置到SD卡..."
 msgstr "Saving settings to SD card..."
 
-#: src/3ds/3dsmain.cpp:346 src/3ds/3dsmain.cpp:384
+#: src/3ds/3dsmain.cpp:341
+msgid "保存设置失败!"
+msgstr "Failed to save settings!"
+
+#: src/3ds/3dsmain.cpp:360 src/3ds/3dsmain.cpp:398
 msgid "选项"
 msgstr "Options"
 
-#: src/3ds/3dsmain.cpp:347 src/3ds/3dsmain.cpp:385
+#: src/3ds/3dsmain.cpp:361 src/3ds/3dsmain.cpp:399
 msgid "选择 ROM"
 msgstr "Select ROM"
 
-#: src/3ds/3dsmain.cpp:394 src/3ds/3dsmain.cpp:561
+#: src/3ds/3dsmain.cpp:408 src/3ds/3dsmain.cpp:575
 msgid "无法加载 ROM."
 msgstr "Unable to load ROM."
 
-#: src/3ds/3dsmain.cpp:408 src/3ds/3dsmain.cpp:674
+#: src/3ds/3dsmain.cpp:422 src/3ds/3dsmain.cpp:688
 msgid "退出"
 msgstr "Exit"
 
-#: src/3ds/3dsmain.cpp:408 src/3ds/3dsmain.cpp:674
+#: src/3ds/3dsmain.cpp:422 src/3ds/3dsmain.cpp:688
 msgid "立即退出?"
 msgstr "Leaving so soon?"
 
-#: src/3ds/3dsmain.cpp:469 src/3ds/3dsmain.cpp:518
+#: src/3ds/3dsmain.cpp:483 src/3ds/3dsmain.cpp:532
 #: src/cores/temperpce/3ds/3dsimpl.cpp:263
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:267
 #: src/cores/picodrive/3ds/3dsimpl.cpp:292
 msgid "模拟器"
 msgstr "Emulator"
 
-#: src/3ds/3dsmain.cpp:470 src/3ds/3dsmain.cpp:519
+#: src/3ds/3dsmain.cpp:484 src/3ds/3dsmain.cpp:533
 msgid "设置"
 msgstr "Options"
 
-#: src/3ds/3dsmain.cpp:471 src/3ds/3dsmain.cpp:520
+#: src/3ds/3dsmain.cpp:485 src/3ds/3dsmain.cpp:534
 msgid "控制"
 msgstr "Controls"
 
-#: src/3ds/3dsmain.cpp:473 src/3ds/3dsmain.cpp:522 src/3ds/3dsmain.cpp:561
+#: src/3ds/3dsmain.cpp:487 src/3ds/3dsmain.cpp:536 src/3ds/3dsmain.cpp:575
 msgid "选择ROM"
 msgstr "Select ROM"
 
-#: src/3ds/3dsmain.cpp:532 src/3ds/3dsmain.cpp:575 src/3ds/3dsmain.cpp:582
-#: src/3ds/3dsmain.cpp:588 src/3ds/3dsmain.cpp:610
+#: src/3ds/3dsmain.cpp:546 src/3ds/3dsmain.cpp:589 src/3ds/3dsmain.cpp:596
+#: src/3ds/3dsmain.cpp:602 src/3ds/3dsmain.cpp:624
 #: src/cores/temperpce/3ds/3dsimpl.cpp:267
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:272
 #: src/cores/picodrive/3ds/3dsimpl.cpp:296
 msgid "即时存档"
 msgstr "Save State"
 
-#: src/3ds/3dsmain.cpp:532
+#: src/3ds/3dsmain.cpp:546
 msgid "自动保存..."
 msgstr "Autosaving state..."
 
-#: src/3ds/3dsmain.cpp:537
+#: src/3ds/3dsmain.cpp:551
 msgid "自动保存失败"
 msgstr "Autosave failure"
 
-#: src/3ds/3dsmain.cpp:537
+#: src/3ds/3dsmain.cpp:551
 msgid ""
 "自动保存失败.\n"
 "强制加载?"
-msgstr "Automatic savestate writing failed.\nLoad chosen game anyway?"
+msgstr ""
+"Automatic savestate writing failed.\n"
+"Load chosen game anyway?"
 
-#: src/3ds/3dsmain.cpp:574
+#: src/3ds/3dsmain.cpp:588
 #, c-format
 msgid ""
 "保存到存档位 %d...\n"
 "请稍后"
-msgstr "Saving into slot %d...\nThis may take a while"
+msgstr ""
+"Saving into slot %d...\n"
+"This may take a while"
 
-#: src/3ds/3dsmain.cpp:581
+#: src/3ds/3dsmain.cpp:595
 #, c-format
 msgid "存档位 %d 保存完成."
 msgstr "Slot %d save completed."
 
-#: src/3ds/3dsmain.cpp:587
+#: src/3ds/3dsmain.cpp:601
 #, c-format
 msgid "无法保存到存档位 %d!"
 msgstr "Unable to save slot %d!"
 
-#: src/3ds/3dsmain.cpp:609
+#: src/3ds/3dsmain.cpp:623
 #, c-format
 msgid "无法加载存档位 %d!"
 msgstr "Unable to load slot %d!"
 
-#: src/3ds/3dsmain.cpp:617 src/3ds/3dsmain.cpp:648 src/3ds/3dsmain.cpp:654
+#: src/3ds/3dsmain.cpp:631 src/3ds/3dsmain.cpp:662 src/3ds/3dsmain.cpp:668
 msgid "截屏"
 msgstr "Screenshot"
 
-#: src/3ds/3dsmain.cpp:617
+#: src/3ds/3dsmain.cpp:631
 msgid ""
 "开始截屏...\n"
 "请稍后."
-msgstr "Now taking a screenshot...\nThis may take a while."
+msgstr ""
+"Now taking a screenshot...\n"
+"This may take a while."
 
-#: src/3ds/3dsmain.cpp:647
+#: src/3ds/3dsmain.cpp:661
 #, c-format
 msgid "完成! 文件已保存到 %s"
 msgstr "Done! File saved to %s"
 
-#: src/3ds/3dsmain.cpp:654
+#: src/3ds/3dsmain.cpp:668
 msgid "截屏时发生错误!"
 msgstr "Unable to take screenshot!"
 
-#: src/3ds/3dsmain.cpp:660
+#: src/3ds/3dsmain.cpp:674
 msgid "重置控制台"
 msgstr "Reset Console"
 
-#: src/3ds/3dsmain.cpp:660
+#: src/3ds/3dsmain.cpp:674
 msgid "确定吗?"
 msgstr "Are you sure?"
 
-#: src/3ds/3dsmain.cpp:937
+#: src/3ds/3dsmain.cpp:951
 msgid "点触下屏幕"
 msgstr "Touch bottom screen "
 
-#: src/3ds/3dsmain.cpp:937
+#: src/3ds/3dsmain.cpp:951
 msgid "点触屏幕"
 msgstr "Touch screen "
 
-#: src/3ds/3dsmain.cpp:939
+#: src/3ds/3dsmain.cpp:953
 msgid "或按下Home键"
 msgstr "or press Home "
 
-#: src/3ds/3dsmain.cpp:940
+#: src/3ds/3dsmain.cpp:954
 msgid "呼出菜单"
 msgstr "for menu"
 
@@ -584,8 +596,12 @@ msgstr "  Linear Filtering"
 #: src/cores/temperpce/3ds/3dsimpl.cpp:172
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:158
 #: src/cores/picodrive/3ds/3dsimpl.cpp:199
-msgid "是否启用线性过滤,会稍微增加模糊效果,\n当屏幕比例设置为\"不拉伸\"时无效"
-msgstr "Enable linear filtering, adds a slight blur, ignored when Screen Stretch = \"No Stretch\""
+msgid ""
+"是否启用线性过滤,会稍微增加模糊效果,\n"
+"当屏幕比例设置为\"不拉伸\"时无效"
+msgstr ""
+"Enable linear filtering, adds a slight blur, ignored when Screen Stretch = "
+"\"No Stretch\""
 
 #: src/cores/temperpce/3ds/3dsimpl.cpp:175
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:161
@@ -649,13 +665,17 @@ msgstr "  Frameskip"
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:170
 #: src/cores/picodrive/3ds/3dsimpl.cpp:209
 msgid "跳帧可以加快游戏速度,但可能会导致画面不平滑"
-msgstr "Try changing this if the game runs slow. Skipping frames help it run faster but less smooth."
+msgstr ""
+"Try changing this if the game runs slow. Skipping frames help it run faster "
+"but less smooth."
 
 #: src/cores/temperpce/3ds/3dsimpl.cpp:185
 msgid ""
 "BIOS文件必须放置在根目录的 /emus3ds/temperpce_3ds/syscards 文件夹. 改变此项配"
 "置后将重启ROM"
-msgstr "The BIOS must be in your /emus3ds/temperpce_3ds/syscards folder. Re-load ROM after changing."
+msgstr ""
+"The BIOS must be in your /emus3ds/temperpce_3ds/syscards folder. Re-load ROM "
+"after changing."
 
 #: src/cores/temperpce/3ds/3dsimpl.cpp:186
 msgid "  调色板修复"
@@ -833,6 +853,7 @@ msgstr "Fast Forward"
 msgid "  (在New3DS上效果更好. 可能会导致游戏卡死或出错.)"
 msgstr "  (Works better on N3DS. May freeze/corrupt games.)"
 
+#. Do not modify
 #: src/cores/temperpce/3ds/3dsimpl.cpp:264
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:268
 #: src/cores/picodrive/3ds/3dsimpl.cpp:293
@@ -913,12 +934,14 @@ msgstr "  Load Slot #5"
 msgid "其他"
 msgstr "Others"
 
+#. Do not modify
 #: src/cores/temperpce/3ds/3dsimpl.cpp:283
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:288
 #: src/cores/picodrive/3ds/3dsimpl.cpp:312
 msgid "  截屏"
 msgstr "  Take Screenshot"
 
+#. Do not modify
 #: src/cores/temperpce/3ds/3dsimpl.cpp:284
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:289
 #: src/cores/picodrive/3ds/3dsimpl.cpp:313
@@ -1072,6 +1095,7 @@ msgstr "Change to Disk 4 Side A"
 msgid "切换到磁盘4的B面"
 msgstr "Change to Disk 4 Side B"
 
+#. Do not modify
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:269
 msgid "  选择磁盘"
 msgstr "  Choose Disk"
@@ -1174,7 +1198,8 @@ msgstr "Each game a default supported region. Override if required."
 
 #: src/cores/picodrive/3ds/3dsimpl.cpp:211
 msgid "部分游戏默认在50 FPS(PAL)或60 FPS(NTSC)运行,可选择更改"
-msgstr "Some games run at 50 (PAL), 60 (NTSC) FPS by default. Override if required."
+msgstr ""
+"Some games run at 50 (PAL), 60 (NTSC) FPS by default. Override if required."
 
 #: src/cores/picodrive/3ds/3dsimpl.cpp:214
 msgid "  低通滤波"

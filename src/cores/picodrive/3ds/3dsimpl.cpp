@@ -1207,8 +1207,9 @@ bool impl3dsReadWriteSettingsByGame(bool writeMode)
     // v0.94 options
     config3dsReadWriteInt32("Region=%d\n", &settings3DS.OtherOptions[SETTINGS_REGION]);
 
-    config3dsCloseFile();
-    return true;
+    // Propagate a failed flush/close: in write mode it means the settings
+    // never reached the SD card. In read mode it is always true.
+    return config3dsCloseFile();
 }
 
 
@@ -1268,9 +1269,9 @@ bool impl3dsReadWriteSettingsGlobal(bool writeMode)
     config3dsReadWriteInt32("Language=%d\n", &settings3DS.Language, 0, 1);
     config3dsReadWriteInt32("ScreenFilter=%d\n", &settings3DS.ScreenFilter, 0, 1);
 
-    config3dsCloseFile();
-
-    return true;
+    // Propagate a failed flush/close: in write mode it means the settings
+    // never reached the SD card. In read mode it is always true.
+    return config3dsCloseFile();
 }
 
 

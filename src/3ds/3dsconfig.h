@@ -16,8 +16,12 @@ bool    config3dsOpenFile(const char *filename, bool fileWriteMode);
 
 //----------------------------------------------------------------------
 // Closes the config file.
+//
+// Returns false if anything was lost on the way out. In write mode that
+// means the settings were NOT saved - the final flush or the fclose
+// failed. Do not report a successful save without checking this.
 //----------------------------------------------------------------------
-void    config3dsCloseFile();
+bool    config3dsCloseFile();
 
 
 //----------------------------------------------------------------------

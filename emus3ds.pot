@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: High compatibility emulators for 3DS R2\n"
 "Report-Msgid-Bugs-To: gmtianya@gmail.com\n"
-"POT-Creation-Date: 2025-09-25 16:58+0800\n"
+"POT-Creation-Date: 2026-08-15 18:36-0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -64,11 +64,11 @@ msgstr ""
 msgid "  退出"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:145 src/3ds/3dsmain.cpp:472 src/3ds/3dsmain.cpp:521
+#: src/3ds/3dsmain.cpp:145 src/3ds/3dsmain.cpp:486 src/3ds/3dsmain.cpp:535
 msgid "金手指"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:161 src/3ds/3dsmain.cpp:394
+#: src/3ds/3dsmain.cpp:161 src/3ds/3dsmain.cpp:408
 msgid "加载 ROM"
 msgstr ""
 
@@ -80,129 +80,133 @@ msgstr ""
 msgid "保存设置到SD卡..."
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:346 src/3ds/3dsmain.cpp:384
+#: src/3ds/3dsmain.cpp:341
+msgid "保存设置失败!"
+msgstr ""
+
+#: src/3ds/3dsmain.cpp:360 src/3ds/3dsmain.cpp:398
 msgid "选项"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:347 src/3ds/3dsmain.cpp:385
+#: src/3ds/3dsmain.cpp:361 src/3ds/3dsmain.cpp:399
 msgid "选择 ROM"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:394 src/3ds/3dsmain.cpp:561
+#: src/3ds/3dsmain.cpp:408 src/3ds/3dsmain.cpp:575
 msgid "无法加载 ROM."
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:408 src/3ds/3dsmain.cpp:674
+#: src/3ds/3dsmain.cpp:422 src/3ds/3dsmain.cpp:688
 msgid "退出"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:408 src/3ds/3dsmain.cpp:674
+#: src/3ds/3dsmain.cpp:422 src/3ds/3dsmain.cpp:688
 msgid "立即退出?"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:469 src/3ds/3dsmain.cpp:518
+#: src/3ds/3dsmain.cpp:483 src/3ds/3dsmain.cpp:532
 #: src/cores/temperpce/3ds/3dsimpl.cpp:263
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:267
 #: src/cores/picodrive/3ds/3dsimpl.cpp:292
 msgid "模拟器"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:470 src/3ds/3dsmain.cpp:519
+#: src/3ds/3dsmain.cpp:484 src/3ds/3dsmain.cpp:533
 msgid "设置"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:471 src/3ds/3dsmain.cpp:520
+#: src/3ds/3dsmain.cpp:485 src/3ds/3dsmain.cpp:534
 msgid "控制"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:473 src/3ds/3dsmain.cpp:522 src/3ds/3dsmain.cpp:561
+#: src/3ds/3dsmain.cpp:487 src/3ds/3dsmain.cpp:536 src/3ds/3dsmain.cpp:575
 msgid "选择ROM"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:532 src/3ds/3dsmain.cpp:575 src/3ds/3dsmain.cpp:582
-#: src/3ds/3dsmain.cpp:588 src/3ds/3dsmain.cpp:610
+#: src/3ds/3dsmain.cpp:546 src/3ds/3dsmain.cpp:589 src/3ds/3dsmain.cpp:596
+#: src/3ds/3dsmain.cpp:602 src/3ds/3dsmain.cpp:624
 #: src/cores/temperpce/3ds/3dsimpl.cpp:267
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:272
 #: src/cores/picodrive/3ds/3dsimpl.cpp:296
 msgid "即时存档"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:532
+#: src/3ds/3dsmain.cpp:546
 msgid "自动保存..."
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:537
+#: src/3ds/3dsmain.cpp:551
 msgid "自动保存失败"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:537
+#: src/3ds/3dsmain.cpp:551
 msgid ""
 "自动保存失败.\n"
 "强制加载?"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:574
+#: src/3ds/3dsmain.cpp:588
 #, c-format
 msgid ""
 "保存到存档位 %d...\n"
 "请稍后"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:581
+#: src/3ds/3dsmain.cpp:595
 #, c-format
 msgid "存档位 %d 保存完成."
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:587
+#: src/3ds/3dsmain.cpp:601
 #, c-format
 msgid "无法保存到存档位 %d!"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:609
+#: src/3ds/3dsmain.cpp:623
 #, c-format
 msgid "无法加载存档位 %d!"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:617 src/3ds/3dsmain.cpp:648 src/3ds/3dsmain.cpp:654
+#: src/3ds/3dsmain.cpp:631 src/3ds/3dsmain.cpp:662 src/3ds/3dsmain.cpp:668
 msgid "截屏"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:617
+#: src/3ds/3dsmain.cpp:631
 msgid ""
 "开始截屏...\n"
 "请稍后."
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:647
+#: src/3ds/3dsmain.cpp:661
 #, c-format
 msgid "完成! 文件已保存到 %s"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:654
+#: src/3ds/3dsmain.cpp:668
 msgid "截屏时发生错误!"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:660
+#: src/3ds/3dsmain.cpp:674
 msgid "重置控制台"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:660
+#: src/3ds/3dsmain.cpp:674
 msgid "确定吗?"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:937
+#: src/3ds/3dsmain.cpp:951
 msgid "点触下屏幕"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:937
+#: src/3ds/3dsmain.cpp:951
 msgid "点触屏幕"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:939
+#: src/3ds/3dsmain.cpp:953
 msgid "或按下Home键"
 msgstr ""
 
-#: src/3ds/3dsmain.cpp:940
+#: src/3ds/3dsmain.cpp:954
 msgid "呼出菜单"
 msgstr ""
 
@@ -585,7 +589,9 @@ msgstr ""
 #: src/cores/temperpce/3ds/3dsimpl.cpp:172
 #: src/cores/virtuanes/3ds/3dsimpl.cpp:158
 #: src/cores/picodrive/3ds/3dsimpl.cpp:199
-msgid "是否启用线性过滤,会稍微增加模糊效果,\n当屏幕比例设置为\"不拉伸\"时无效"
+msgid ""
+"是否启用线性过滤,会稍微增加模糊效果,\n"
+"当屏幕比例设置为\"不拉伸\"时无效"
 msgstr ""
 
 #: src/cores/temperpce/3ds/3dsimpl.cpp:175

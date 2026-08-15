@@ -50,9 +50,28 @@ void cheat3dsAddCheatToMenu(bool enabled, char *name, char *code)
     if (cheatCount >= MAX_CHEATS)
         return;
 
+    if (name == NULL || code == NULL)
+        return;
+
+    // The code must fit whole. Truncating it here would be worse than
+    // dropping it: cheat3dsSaveCheatTextFile writes cheats[].code back out,
+    // so a truncated copy would silently corrupt the user's .chx file.
+    // Every supported format is far shorter than the field (Game Genie 9,
+    // Action Replay 11), so this rejects only malformed input.
+    if (strlen(code) >= sizeof(cheats[0].code))
+        return;
+
     cheats[cheatCount].enabled = enabled;
-    strncpy(cheats[cheatCount].name, name, 99);    
-    strncpy(cheats[cheatCount].code, code, 99);    
+
+    // Bounds come from the destination, never from a literal: `code` is a
+    // 50-byte field and the old `99` (copied from the `name` line above)
+    // overran it by up to 49 bytes with data straight out of a .chx file.
+    // strncpy does not terminate when the source fills the field, so both
+    // copies terminate explicitly.
+    strncpy(cheats[cheatCount].name, name, sizeof(cheats[0].name) - 1);
+    cheats[cheatCount].name[sizeof(cheats[0].name) - 1] = '\0';
+    strncpy(cheats[cheatCount].code, code, sizeof(cheats[0].code) - 1);
+    cheats[cheatCount].code[sizeof(cheats[0].code) - 1] = '\0';
 
     cheatMenu[cheatCount] = MENU_MAKE_CHECKBOX(
         cheatCount + 50000, cheats[cheatCount].name, enabled);
