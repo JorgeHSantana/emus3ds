@@ -12,15 +12,13 @@ Cross-cutting invariants, traps and live defects to know before changing code. E
 
 `make` at the repository root runs the i18n rule only. The applications are built with `make -f virtuanes-make`, `make -f temperpce-make`, `make -f picodrive-make`. See [Build System](build-system.md).
 
-### `make` fails on Apple Silicon, after compiling everything
+### makerom host detection is incomplete (not a problem in the container workflow)
 
-makerom host detection covers `Darwin x86_64` but not `Darwin arm64` ([`picodrive-make:190`](../picodrive-make#L190)). On an M-series Mac `MAKEROM` is empty, and since the default `all` target depends on `cia`, the build errors out **at the very end**:
+Builds run inside the `devkitpro/devkitarm` container (amd64 variant), where `uname -sm` is `Linux x86_64` — that branch exists and packaging works. **Nothing is broken in the current workflow.**
 
-```
-$(error "CIA creation is not supported on this platform (Darwin_arm64)")
-```
+Two other environments match no branch and have no bundled binary: a **macOS host build** (`Darwin arm64`) and a **native-arm64 container** (`Linux aarch64`, which is what a plain `docker run devkitpro/devkitarm` gives you on Apple Silicon, since the image is multi-arch). In either, `MAKEROM` is empty and the `cia` rule fires `$(error …)` — and because `all` depends on `cia`, that lands **after compiling everything**.
 
-Fix by adding the arch case and dropping in an arm64 `makerom` binary — [details](build-system.md#makerom-host-detection--broken-on-apple-silicon).
+Adding the cases needs matching binaries too — only three x86_64 makeroms are bundled. [Details](build-system.md#makerom-host-detection).
 
 ### `EMU_RELEASE` is always on
 

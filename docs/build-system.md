@@ -85,7 +85,7 @@ Adding a new `.c`/`.cpp` to an already-listed directory works with no makefile e
 | `$(OUTPUT).3dsx` | `.3dsx` + `.smdh` (built from `$(OUTPUT).elf`) |
 | `clean` | removes `build/`, `.3dsx`, `.cia`, `.smdh`, `.elf` |
 
-### makerom host detection — broken on Apple Silicon
+### makerom host detection
 
 [`picodrive-make:190-211`](../picodrive-make#L190) maps host to binary:
 
@@ -95,26 +95,26 @@ Adding a new `.c`/`.cpp` to an already-listed directory works with no makefile e
 | `Linux` | `x86_64` | `makerom/linux_x86_64/makerom` |
 | `CYGWIN_NT` / `MINGW64_NT` / `MSYS_NT` | any | `makerom/windows_x86_64/makerom.exe` |
 
-**`Darwin arm64` is not handled.** On an Apple Silicon Mac `MAKEROM` stays empty and the `cia` rule fires:
+**How these projects are actually built:** inside the `devkitpro/devkitarm` container with the repo bind-mounted, e.g.
 
+```bash
+docker run --rm --platform linux/amd64 \
+  -v "$PWD":/emus3ds -w /emus3ds \
+  devkitpro/devkitarm make -f picodrive-make
 ```
-$(error "CIA creation is not supported on this platform (Darwin_arm64)")
-```
 
-Because `all` depends on `cia`, the default build **fails at the very end, after compiling everything**. Two workarounds:
+The image is multi-arch (`linux/amd64` + `linux/arm64`); the **amd64** variant is the one in use, so `uname -sm` inside reports `Linux x86_64`, the second row matches, and packaging works. Note that on Apple Silicon a plain `docker run devkitpro/devkitarm` — with no `--platform` — pulls the **arm64** image instead and reports `Linux aarch64`, which matches nothing.
 
-* Build the homebrew artifact only: `make -f picodrive-make build/picodrive_3ds.3dsx` — or simply run `make -f picodrive-make $(BUILD)` and take the `.3dsx`.
-* Or add the missing case. `snes9x_3ds/makerom/macos_arm64/makerom` is a working arm64 binary; copy it in as `makerom/darwin_arm64/makerom` and add:
+Two environments are therefore unhandled, neither of them the current workflow:
 
-  ```make
-  ifeq ($(UNAME_S), Darwin)
-      ifeq ($(UNAME_M), arm64)
-          MAKEROM := ./makerom/darwin_arm64/makerom
-      endif
-  endif
-  ```
+* **macOS host, no container** → `Darwin arm64`.
+* **Native arm64 container** → `Linux aarch64`.
 
-Note the bundled binaries here carry **no provenance documentation** — there is no equivalent of snes9x_3ds's `makerom/BINARY_SOURCES.md` recording versions and SHA-256 hashes.
+In either case `MAKEROM` stays empty and the `cia` rule fires `$(error "CIA creation is not supported on this platform (…)")`. Because `all` depends on `cia`, that lands **after the entire tree has compiled**.
+
+Filling the gaps needs both a makefile case and a matching binary — only three x86_64 binaries are bundled. `snes9x_3ds/makerom/macos_arm64/makerom` covers Darwin; Linux aarch64 needs a Project_CTR build. See [Code Audit §4.3](code-audit.md#43-portability-makerom-host-detection-is-incomplete).
+
+The bundled binaries carry **no provenance documentation** — no versions, no SHA-256. There is no equivalent of snes9x_3ds's `makerom/BINARY_SOURCES.md`.
 
 ## CIA packaging
 

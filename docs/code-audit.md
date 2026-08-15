@@ -6,7 +6,7 @@ Source-level audit of `emus3ds` at commit `a10138f` (R-YaTian R3), covering the 
 
 Every finding was verified by reading the surrounding code. The findings also appear condensed in [Developer Gotchas](developer-gotchas.md); this document is the long form, with severity, mechanism and fix.
 
-**Headline:** unlike [snes9x_3ds](../../snes9x_3ds/docs/code-audit.md), this codebase has real memory-safety defects. There are **three** exploitable-class bugs (a heap overflow reachable from an SD-card file, a format-string injection, and an off-by-one), **two** correctness bugs, **two** resource leaks, one **unreachable subsystem**, and a **build that fails on Apple Silicon**. The direct cause of most of them is that no warnings are enabled: `-Wall` alone would have caught four.
+**Headline:** unlike [snes9x_3ds](../../snes9x_3ds/docs/code-audit.md), this codebase has real memory-safety defects. There are **three** exploitable-class bugs (a heap overflow reachable from an SD-card file, a format-string injection, and an off-by-one), **two** correctness bugs, **two** resource leaks, and one **unreachable subsystem**. The direct cause of most of them is that no warnings are enabled: `-Wall` alone would have caught four.
 
 | # | Finding | Severity |
 |---|---|---|
@@ -19,7 +19,7 @@ Every finding was verified by reading the surrounding code. The findings also ap
 | [3.2](#32-config3dsopenfile-can-strand-the-singleton-handle) | static `FILE*` never reset on an error path | low |
 | [4.1](#41-the-ndsp-audio-backend-is-unreachable) | ~30 lines of dead audio backend | medium |
 | [4.2](#42-emu_release-is-hardcoded) | `RELEASE=1` does nothing; a guard is disabled | medium |
-| [4.3](#43-the-build-fails-on-apple-silicon) | `Darwin arm64` unhandled, `all` errors at the end | medium |
+| [4.3](#43-portability-makerom-host-detection-is-incomplete) | makerom detection lacks `Darwin arm64` and `Linux aarch64` | low |
 | [5.x](#5-redundancy-and-collisions) | duplication, ID and index collisions | low |
 
 ---
@@ -291,31 +291,29 @@ The header wins unconditionally, so:
 
 **Fix:** comment out the `#define` and let the makefile own it. Then verify the emulator path still behaves.
 
-### 4.3 The build fails on Apple Silicon
+### 4.3 Portability: makerom host detection is incomplete
 
-**`picodrive-make:190-211`** (and the other two) · severity: medium · confidence: certain
+**`picodrive-make:190-211`** (and the other two) · severity: **low** · confidence: certain
 
-makerom host detection handles `Darwin x86_64`, `Linux x86_64` and the three Windows shells. **`Darwin arm64` is absent**, so `MAKEROM` stays empty and the `cia` rule fires:
+> **Scope correction.** An earlier revision of this document claimed the build fails on Apple Silicon. That was measured on the macOS **host**. Builds for this project run inside the `devkitpro/devkitarm` container, and the image in use is **amd64** — `uname -sm` there returns `Linux x86_64`, which matches the existing branch and selects the bundled `makerom/linux_x86_64/makerom`. **Nothing is broken in the current workflow.**
 
-```make
-$(error "CIA creation is not supported on this platform ($(UNAME_S)_$(UNAME_M))")
-```
+The detection handles `Darwin x86_64`, `Linux x86_64` and the three Windows shells. Two gaps remain:
 
-Since `all: $(MO_FILES) $(BUILD) cia`, the failure lands **after the entire tree has compiled** — the most expensive place for it.
+| Environment | `uname -s` / `-m` | Branch | Bundled binary |
+|---|---|---|---|
+| Container, amd64 image *(current workflow)* | `Linux` / `x86_64` | ✅ matches | ✅ present |
+| macOS host, Apple Silicon | `Darwin` / `arm64` | ❌ none | ❌ none |
+| Container, **native** arm64 image | `Linux` / `aarch64` | ❌ none | ❌ none |
 
-**Fix:** add the case and supply the binary. `snes9x_3ds/makerom/macos_arm64/makerom` is a working arm64 build:
+The second row matters because `devkitpro/devkitarm` is multi-arch: a plain `docker run devkitpro/devkitarm` on an Apple Silicon Mac pulls `linux/arm64` and would report `aarch64`. Moving to the native image for speed would break packaging until a matching makerom exists.
 
-```make
-ifeq ($(UNAME_S), Darwin)
-    ifeq ($(UNAME_M), arm64)
-        MAKEROM := ./makerom/darwin_arm64/makerom
-    endif
-endif
-```
+In either failing case `MAKEROM` stays empty and the `cia` rule fires `$(error ...)` — **after the whole tree has compiled**, since `all: $(MO_FILES) $(BUILD) cia`.
 
-Unrelated but adjacent: the bundled binaries carry **no provenance documentation** — no versions, no hashes. snes9x_3ds's `makerom/BINARY_SOURCES.md` is the model.
+`snes9x_3ds` has the same latent gap from the other side: its `Makefile` `else` branch hardcodes `linux_x86_64/makerom` without consulting `uname -m`.
 
----
+**Fix, when picked up:** add the two cases and supply the binaries. `snes9x_3ds/makerom/macos_arm64/makerom` covers Darwin; Linux aarch64 needs a Project_CTR build.
+
+Independent of the above: the bundled binaries carry **no provenance documentation** — no versions, no hashes. `snes9x_3ds/makerom/BINARY_SOURCES.md` is the model.
 
 ## 5. Redundancy and collisions
 
@@ -403,8 +401,8 @@ The format string is fetched from the runtime `.mo`, so a translator controls it
 **Then — before doing any real work in this tree:**
 
 7. **Turn on `-Wall -Wextra`** in all three makefiles. Four of the six above would have been reported. Expect noise from the vendored cores; scope the flags to `src/3ds/` first if needed.
-8. [§4.3](#43-the-build-fails-on-apple-silicon) — so `make` completes on your machine.
-9. [§3.1](#31-loadtranslations-leaks-a-file-on-every-path) — the FD leak.
+8. [§3.1](#31-loadtranslations-leaks-a-file-on-every-path) — the FD leak.
+9. [§4.3](#43-portability-makerom-host-detection-is-incomplete) — portability only; nothing is broken today.
 
 **Then — structural, tied to the convergence plan:**
 
