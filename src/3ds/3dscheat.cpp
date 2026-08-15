@@ -74,7 +74,7 @@ void cheat3dsAddCheatToMenu(bool enabled, char *name, char *code)
     cheats[cheatCount].code[sizeof(cheats[0].code) - 1] = '\0';
 
     cheatMenu[cheatCount] = MENU_MAKE_CHECKBOX(
-        cheatCount + 50000, cheats[cheatCount].name, enabled);
+        cheat3dsMenuIdForCheatIndex(cheatCount), cheats[cheatCount].name, enabled);
 
     cheatCount++;
 

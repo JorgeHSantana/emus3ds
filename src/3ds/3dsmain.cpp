@@ -53,7 +53,13 @@ void clearScreenWithLogo()
     int widthAdjust = screenSettings.GameScreen == GFX_TOP ? 0 : 40;
     int error = lodepng_decode32_file(&image, &width, &height, impl3dsTitleImage);
 
-    if (!error && width == 400 && height == 240)
+    // lodepng allocates whenever DECODING succeeds, whatever the resulting
+    // dimensions. The free used to live inside the size check below, so a
+    // splash that decoded but was not 400x240 leaked the whole buffer.
+    if (error)
+        return;
+
+    if (width == 400 && height == 240)
     {
         // lodepng outputs big endian rgba so we need to convert
         for (int i = 0; i < 2; i++)
@@ -78,9 +84,11 @@ void clearScreenWithLogo()
             }
             gfxScreenSwapBuffers(screenSettings.GameScreen, false);
         }
-
-        free(image);
     }
+
+    // Outside the size check: the buffer exists on every path that reaches
+    // here, so this is the only place it can be released exactly once.
+    free(image);
 }
 
 
@@ -454,12 +462,15 @@ bool IsFileExists(const char * filename) {
 //----------------------------------------------------------------------
 bool menuSelectedChanged(int ID, int value)
 {
-    if (ID >= 50000 && ID <= 51000)
+    // Only the cheat range is intercepted. The old test claimed
+    // 50000..51000, which swallowed the cores' own 50000..50003 setting
+    // checkboxes before impl3dsOnMenuSelectedChanged could see them.
+    const int cheatIndex = cheat3dsCheatIndexForMenuId(ID);
+    if (cheatIndex >= 0)
     {
-        // Handle cheats
-        int enabled = value;
-        impl3dsSetCheatEnabledFlag(ID - 50000, enabled == 1);
-        cheat3dsSetCheatEnabledFlag(ID - 50000, enabled == 1);
+        const bool enabled = (value == 1);
+        impl3dsSetCheatEnabledFlag(cheatIndex, enabled);
+        cheat3dsSetCheatEnabledFlag(cheatIndex, enabled);
         return false;
     }
 
@@ -832,6 +843,10 @@ void emulatorFinalize()
 
     disableAptHooks();
     finalizeIRED();
+
+    // The GBK glyph table is ~2 MB and had no teardown path at all.
+    // Released after the UI is done drawing with it.
+    gbk3dsFinalize();
 
 #ifndef EMU_RELEASE
     printf("romfsExit:\n");

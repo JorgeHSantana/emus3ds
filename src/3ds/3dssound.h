@@ -5,12 +5,27 @@
 
 
 
+// Backend in use. There has only ever been one: snd3dsInitialize returns
+// false when csndInit fails, so an NDSP fallback could never be reached.
+// The ~28 lines of NDSP setup that used to sit behind an unreachable else
+// were removed rather than left looking like working infrastructure - a
+// half-wired NDSP path would have initialised and then played silence,
+// because the sample output in snd3dsMixSamples is CSND-only.
+//
+// Building NDSP properly (which an MSU-1/MD+ style streaming feature would
+// want, since NDSP can report its own play position and CSND cannot) means
+// an output path in snd3dsMixSamples, branches in Start/StopPlaying, and
+// replacing the tick-derived position in 3dssoundsync.h. That is a
+// feature, not a repair.
+#define AUDIO_TYPE_NONE     0
+#define AUDIO_TYPE_CSND     1
+
 typedef struct
 {
     bool        isPlaying = false;
     bool        generateSilence = false;
 
-    int         audioType = 0;              // 0 - no audio, 1 - CSND, 2 - DSP
+    int         audioType = AUDIO_TYPE_NONE;
     short       *fullBuffers;
     short       *leftBuffer;
     short       *rightBuffer;
@@ -26,8 +41,6 @@ typedef struct
     u64         upToSamplePosition = 0;
 
     CSND_ChnInfo*   channelInfo;
-
-    ndspWaveBuf     waveBuf;        // structures for NDSP
 
 } SSND3DS;
 

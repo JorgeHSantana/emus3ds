@@ -6,3 +6,7 @@ releases/*
 *.elf
 *.smdh
 *.mo
+
+# host-side unit tests
+tests/build/
+tests/romfs:/

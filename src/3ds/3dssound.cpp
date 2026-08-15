@@ -5,6 +5,7 @@
 #include "3ds.h"
 #include "3dsgpu.h"
 #include "3dssound.h"
+#include "3dssoundsync.h"
 #include "3dsopt.h"
 #include "3dsimpl.h"
 #include "3dsinterface.h"
@@ -108,38 +109,42 @@ void snd3dsMixSamples()
     t3dsEndTiming(44);
 
     t3dsStartTiming(41, "Mix-Timing");
-    long generateAtSamplePosition = 0;
-    while (true)
+    int64_t generateAtSamplePosition = 0;
+
+    // Bounded: the Wait branch sleeps 0.1 ms per turn, so this can only
+    // spin while we are genuinely ahead of schedule. The cap is a backstop
+    // in case the tick-derived play position stops advancing at all -
+    // previously this loop had no exit under those conditions and could
+    // hang the mixing thread permanently (issue #12).
+    const int SYNC_MAX_WAITS = 64;   // ~6.4 ms, far longer than one block
+
+    for (int waits = 0; ; waits++)
     {
-        u64 nowSamplePosition = snd3dsGetSamplePosition();
-        u64 deltaTimeAhead = snd3DS.upToSamplePosition - nowSamplePosition;
-        long blocksAhead = deltaTimeAhead / snd3dsSamplesPerLoop;
+        SoundSyncDecision d = soundSyncDecide(
+            (int64_t)snd3dsGetSamplePosition(),
+            (int64_t)snd3DS.upToSamplePosition,
+            snd3dsSamplesPerLoop,
+            snd3dsMinLoopBuffer,
+            snd3dsMaxLoopBuffer);
 
-        if (blocksAhead < snd3dsMinLoopBuffer)
+        if (d.action != SoundSyncAction::Wait)
         {
-            // buffer is about to underrun.
-            //
-            generateAtSamplePosition =
-                ((u64)((nowSamplePosition + snd3dsSamplesPerLoop - 1) / snd3dsSamplesPerLoop)) * snd3dsSamplesPerLoop +
-                snd3dsMinLoopBuffer * snd3dsSamplesPerLoop;
-            break;
-        }
-        else if (blocksAhead < snd3dsMaxLoopBuffer)
-        {
-            // play head is still within acceptable range.
-            // so we place the generated samples at where
-            // we left off previously
-            //
-            generateAtSamplePosition = snd3DS.upToSamplePosition;
+            generateAtSamplePosition = d.generateAtSamplePosition;
             break;
         }
 
-        // blocksAhead >= MAX_FORWARD_BLOCKS
-        // although we've already mixed the previous block,
-        // we are too ahead of time, so let's wait for 0.1 millisecs.
-        //
-        // That may help to save some battery.
-        //
+        if (waits >= SYNC_MAX_WAITS || snd3DS.terminateMixingThread)
+        {
+            // Give up waiting for the lead to drain and write where we
+            // left off. Also the only way a shutdown request can reach
+            // this loop - terminateMixingThread is otherwise tested only
+            // by the caller.
+            generateAtSamplePosition = (int64_t)snd3DS.upToSamplePosition;
+            break;
+        }
+
+        // We are too far ahead of the play head. Sleep 0.1 ms rather than
+        // busy-wait; it also saves some battery.
         svcSleepThread(100000);
     }
 
@@ -150,7 +155,7 @@ void snd3dsMixSamples()
     t3dsStartTiming(42, "Mix-ApplyMstVol");
     int p = generateAtSamplePosition % snd3dsSampleRate;
 
-    if (snd3DS.audioType==1)
+    if (snd3DS.audioType == AUDIO_TYPE_CSND)
     {
         if (generateSound)
         {
@@ -330,7 +335,7 @@ void snd3dsSetSampleRate(
 bool snd3dsInitialize()
 {
     snd3DS.isPlaying = false;
-    snd3DS.audioType = 0;
+    snd3DS.audioType = AUDIO_TYPE_NONE;
     Result ret = 0;
     ret = csndInit();
 
@@ -340,7 +345,7 @@ bool snd3dsInitialize()
 
 	if (!R_FAILED(ret))
     {
-        snd3DS.audioType = 1;
+        snd3DS.audioType = AUDIO_TYPE_CSND;
 #ifndef EMU_RELEASE
         printf ("CSND Initialized\n");
 #endif
@@ -378,41 +383,10 @@ bool snd3dsInitialize()
     printf ("snd3dsInit - Allocate L/R buffers\n");
 #endif
 
-    if (snd3DS.audioType == 1)
-    {
-        snd3dsStartPlaying();
+    snd3dsStartPlaying();
 #ifndef EMU_RELEASE
-        printf ("snd3dsInit - Start playing CSND buffers\n");
+    printf ("snd3dsInit - Start playing CSND buffers\n");
 #endif
-    }
-    else
-    {
-        float stereoMix[12] = { 1.0f, 1.0f, 0, 0, 0,   0, 0, 0, 0, 0,   0, 0 };
-
-        ndspSetOutputMode(NDSP_OUTPUT_STEREO);
-        ndspSetOutputCount(1);
-        ndspSetMasterVol(1.0f);
-
-        // Both left/right channels
-        ndspChnReset(0);
-        ndspChnSetInterp(0, NDSP_INTERP_LINEAR);
-        ndspChnSetRate(0, snd3dsSampleRate);
-        ndspChnSetFormat(0, NDSP_FORMAT_STEREO_PCM16);
-        ndspChnSetMix(0, stereoMix);
-#ifndef EMU_RELEASE
-        printf ("snd3dsInit - Set channel state\n");
-#endif
-        memset(&snd3DS.waveBuf, 0, sizeof(ndspWaveBuf));
-        snd3DS.waveBuf.data_vaddr = (u32*)snd3DS.fullBuffers;
-        snd3DS.waveBuf.nsamples = snd3dsSampleRate;
-        snd3DS.waveBuf.looping  = true;
-        snd3DS.waveBuf.status = NDSP_WBUF_FREE;
-
-        ndspChnWaveBufAdd(0, &snd3DS.waveBuf);
-#ifndef EMU_RELEASE
-        printf ("snd3dsInit - Start playing NDSP buffers\n");
-#endif
-    }
 
     // SNES DSP thread
     snd3DS.terminateMixingThread = false;
@@ -471,14 +445,9 @@ void snd3dsFinalize()
 
     if (snd3DS.fullBuffers) linearFree(snd3DS.fullBuffers);
 
-    if (snd3DS.audioType == 1)
+    if (snd3DS.audioType == AUDIO_TYPE_CSND)
     {
         snd3dsStopPlaying();
         csndExit();
-    }
-    else if(snd3DS.audioType == 2)
-    {
-        ndspChnWaveBufClear(0);
-        ndspExit();
     }
 }

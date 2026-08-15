@@ -1,0 +1,12 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "音频"
+msgstr "Audio"
+
+msgid "  语言"
+msgstr "  Language"
+
+msgid "保存设置失败!"
+msgstr "Failed to save settings!"

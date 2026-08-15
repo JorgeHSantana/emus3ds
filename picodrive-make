@@ -194,6 +194,9 @@ ifeq ($(UNAME_S), Darwin)
 	ifeq ($(UNAME_M), x86_64)
 		MAKEROM := ./makerom/darwin_x86_64/makerom
 	endif
+	ifeq ($(UNAME_M), arm64)
+		MAKEROM := ./makerom/darwin_arm64/makerom
+	endif
 endif
 ifeq ($(UNAME_S), Linux)
 	ifeq ($(UNAME_M), x86_64)
@@ -270,6 +273,22 @@ clean:
 else
 
 DEPENDS	:=	$(OFILES:.o=.d)
+
+#---------------------------------------------------------------------------------
+# Warnings, scoped to the code this fork maintains.
+#
+# src/3ds/ builds into 3ds/*.o, so these target-specific variables reach the
+# shared frontend and nothing else. The vendored emulator cores are left
+# alone deliberately: they carry 58-85 warnings each (VirtuaNES is Windows-era
+# C++, PicoDrive and Temper are macro-heavy C) and CODING_STANDARD.md does not
+# retrofit inherited code.
+#
+# Not -Werror yet: turn that on once this layer reports clean, or it blocks
+# builds instead of surfacing defects. Four of the audit's findings (#2 #4 #5
+# and part of #1) would have been reported here.
+#---------------------------------------------------------------------------------
+3ds/%.o: CXXFLAGS += -Wall -Wextra
+3ds/%.o: CFLAGS   += -Wall -Wextra
 
 #---------------------------------------------------------------------------------
 # main targets

@@ -94,19 +94,48 @@ namespace
 		return str;
 	}
 
+	/// \brief Owns a FILE* for the duration of a scope.
+	///
+	/// loadTranslations has a dozen early returns; before this every one of
+	/// them leaked the handle, including the success path. The 3DS FS
+	/// service has a bounded handle table, so repeated language switches
+	/// eventually exhausted it and every later file operation - save
+	/// states, SRAM, config - failed with no visible connection to the
+	/// language menu.
+	class FileHandle
+	{
+	public:
+		explicit FileHandle(FILE *file) : file_(file) {}
+		~FileHandle() { if (file_ != NULL) fclose(file_); }
+
+		FileHandle(FileHandle const &) = delete;
+		FileHandle &operator=(FileHandle const &) = delete;
+
+		FILE *get() const { return file_; }
+		explicit operator bool() const { return file_ != NULL; }
+
+	private:
+		FILE *file_;
+	};
+
 	/// \brief Load translations
 	/// \param language_ Language to load
-	void loadTranslations(char const *const language_)
+	/// \returns true if the catalogue was parsed and installed
+	bool loadTranslations(char const *const language_)
 	{
+		if (language_ == NULL)
+			return false;
+
 		char path[64];
 		std::snprintf(path, sizeof(path), "romfs:/locale/%s/emus3ds.mo", language_);
 
-		FILE *file = fopen(path, "rb");
-		if (file == NULL) return;
+		FileHandle handle(fopen(path, "rb"));
+		if (!handle) return false;
+		FILE *file = handle.get();
 
 		std::uint32_t magic;
 		if (!read(file, magic, true))
-			return;
+			return false;
 
 		bool le;
 		if (magic == 0x950412DE)
@@ -114,39 +143,39 @@ namespace
 		else if (magic == 0xDE120495)
 			le = false;
 		else
-			return;
+			return false;
 
 		std::uint32_t version;
 		if (!read(file, version, le) || version != 0)
-			return;
+			return false;
 
 		std::uint32_t numStrings;
 		if (!read(file, numStrings, le))
-			return;
+			return false;
 
 		std::uint32_t originalOffset;
 		if (!read(file, originalOffset, le))
-			return;
+			return false;
 
 		std::uint32_t translationOffset;
 		if (!read(file, translationOffset, le))
-			return;
+			return false;
 
 		std::uint32_t hashSize;
 		if (!read(file, hashSize, le))
-			return;
+			return false;
 
 		std::uint32_t hashOffset;
 		if (!read(file, hashOffset, le))
-			return;
+			return false;
 
 		auto originalTable = loadTable(file, originalOffset, numStrings, le);
 		if (originalTable.size () != numStrings)
-			return;
+			return false;
 
 		auto translationTable = loadTable(file, translationOffset, numStrings, le);
 		if (translationTable.size () != numStrings)
-			return;
+			return false;
 
 		StringMap strings;
 		for (std::uint32_t i = 0; i < numStrings; ++i)
@@ -159,17 +188,34 @@ namespace
 		}
 
 		std::swap(strings, s_translations);
+		return true;
 	}
 }
 
 void setLanguage(char const *const language_)
 {
-	if (language_ == "zh_Hans")
+	if (language_ == NULL)
+		return;
+
+	// strcmp, not ==: comparing a char const* to a string literal compares
+	// ADDRESSES. The only caller passes the literal from another
+	// translation unit, so this worked solely because the toolchain
+	// happened to merge identical .rodata constants. When it did not, the
+	// English -> Chinese switch fell through to loadTranslations("zh_Hans")
+	// - a catalogue that does not exist, by design - which returned early
+	// without clearing the map, leaving the UI stuck in English.
+	if (std::strcmp(language_, "zh_Hans") == 0)
 	{
-		if (!s_translations.empty())
-			s_translations.clear();
-	} else
-		loadTranslations(language_);
+		// Chinese IS the source language: the literals compiled into the
+		// binary are already Chinese, so "translating" to it means having
+		// no catalogue at all.
+		s_translations.clear();
+		return;
+	}
+
+	// A failed load leaves the previous catalogue in place rather than
+	// dropping the user into raw source strings.
+	loadTranslations(language_);
 }
 
 char const *getText(char const *const text_)
@@ -179,6 +225,11 @@ char const *getText(char const *const text_)
 
 char const *getTextFromMap(char const *const text_)
 {
+	// std::map::find would build a std::string from this pointer, and
+	// std::string(nullptr) is undefined behaviour.
+	if (text_ == NULL)
+		return NULL;
+
 	auto it = s_translations.find(text_);
 	if (it != std::end(s_translations) && !it->first.empty() && !it->second.empty())
 		return it->second.c_str();

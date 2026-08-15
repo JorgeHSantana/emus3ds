@@ -174,9 +174,9 @@ void menu3dsDrawItems(
         int y = line * fontHeight + menuStartY;
 
         if (currentTab->MenuItems[i].Text == NULL)
-            snprintf (menuTextBuffer, 511, "");
+            menuTextBuffer[0] = '\0';
         else
-            snprintf (menuTextBuffer, 511, "%s", currentTab->MenuItems[i].Text);
+            snprintf (menuTextBuffer, sizeof(menuTextBuffer), "%s", currentTab->MenuItems[i].Text);
 
         // Draw the selected background
         //
@@ -278,7 +278,7 @@ void menu3dsDrawItems(
                     {
                         if (pickerItems[j].ID == currentTab->MenuItems[i].Value)
                         {
-                            snprintf(selectedTextBuffer, 511, "%s", pickerItems[j].Text, j);
+                            snprintf(selectedTextBuffer, sizeof(selectedTextBuffer), "%s", pickerItems[j].Text);
                         }
                     }
                     ui3dsDrawStringWithNoWrapping(160 + widthAdjust, y, screenSettings.SecondScreenWidth - horizontalPadding, y + fontHeight, color, HALIGN_RIGHT, selectedTextBuffer);
@@ -1268,7 +1268,19 @@ bool menu3dsTakeScreenshot(const char* path)
             int si = 1 + (((239 - y) + (x * 240)) * 4);
             int di = 0x8A + (x + ((239 - y) * screenSettings.GameScreenWidth)) * 2;
 
-            u16 word = RGB8_to_565(framebuf[si++], framebuf[si++], framebuf[si++]);
+            // Explicit indices, not three si++ in one call: the order in
+            // which function arguments are evaluated is unspecified, so
+            // this used to depend on GCC choosing right-to-left. A
+            // left-to-right compiler would have swapped R and B in every
+            // screenshot. (-Wsequence-point flagged it.)
+            //
+            // The game screen is GSP_RGBA8_OES, whose bytes sit in memory
+            // as A,B,G,R - clearScreenWithLogo writes the matching
+            // (r<<24)|(g<<16)|(b<<8)|0xff through a uint32*. si starts at
+            // byte 1, so si+0 is B, si+1 is G, si+2 is R, and
+            // RGB8_to_565 takes (r, g, b).
+            u16 word = RGB8_to_565(framebuf[si + 2], framebuf[si + 1], framebuf[si]);
+            si += 3;
             tempbuf[di++] = word & 0xFF;
             tempbuf[di++] = word >> 8;
         }
