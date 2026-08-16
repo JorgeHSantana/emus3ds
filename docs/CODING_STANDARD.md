@@ -86,7 +86,7 @@ strncpy(cheats[i].code, code, 99);                          // WRONG — code[] 
 strncpy(cheats[i].code, code, sizeof(cheats[0].code) - 1);  // right
 ```
 
-The first line is [#1](https://github.com/JorgeHSantana/emus3ds/issues/1), live in [`3dscheat.cpp:55`](../src/3ds/3dscheat.cpp#L55). It *uses* the "n" variant and still writes up to 49 bytes past the end, because `99` was copied from the neighbouring `name[100]` field. `sizeof(dst)` survives someone resizing the field; a literal does not.
+The first line is [#1](https://github.com/JorgeHSantana/emus3ds/issues/1), shipped in this codebase until it was fixed on `fix/bounded-functions` (`0875143`). It *uses* the "n" variant and still writes up to 49 bytes past the end, because `99` was copied from the neighbouring `name[100]` field. `sizeof(dst)` survives someone resizing the field; a literal does not.
 
 `sizeof` only works on a real array. Once the destination has decayed to a pointer, pass its capacity explicitly alongside it.
 

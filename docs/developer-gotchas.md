@@ -50,6 +50,11 @@ Files are globbed, so a new `.c`/`.cpp` in an existing directory needs no makefi
 
 ## Live defects
 
+> **Status:** all of these are fixed on `fix/bounded-functions` (`0875143`) and
+> `fix/remaining-audit-issues` (`7446c04`); the descriptions and line numbers
+> below refer to the pre-fix code at `a10138f`. See `code-audit.md` for the
+> mapping and issues #1–#15 for the full history.
+
 These are bugs in the current code, not stylistic complaints.
 
 ### `setLanguage` compares pointers

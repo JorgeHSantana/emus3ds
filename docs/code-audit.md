@@ -4,6 +4,22 @@
 
 Source-level audit of `emus3ds` at commit `a10138f` (R-YaTian R3), covering the shared platform layer (`src/3ds/`, ~40,700 lines) and the three cores' 3DS glue. Vendored upstream code (`lodepng`, `3dsfont`, `3dsutf8togbk`, and the emulator cores themselves) was scanned but is out of scope for fixes.
 
+> **Status.** Every finding below has been addressed on two branches, verified by
+> a clean three-core container build and, where the code is host-testable, by the
+> test suite in `tests/` (47 cases / 2289 assertions):
+>
+> | Findings | Branch / commit |
+> |---|---|
+> | 1.1, 1.2, 1.3, 2.2 (partly), 5.5 + the `fclose` hardening of 3.2 | `fix/bounded-functions` @ `0875143` |
+> | 2.1, 2.2 (rest), 3.1, 4.1, 4.2*, 4.3 (Darwin arm64 half), 5.2, 5.3, 5.4* | `fix/remaining-audit-issues` @ `7446c04` |
+>
+> \* 4.2 (`EMU_RELEASE`) and 5.4 (`printf` gating) are intentionally **not** fixed —
+> flipping `EMU_RELEASE` enables a large amount of dead diagnostics and changes
+> emulator-mode pacing, so it needs its own change (issue #8's comment). 5.1
+> (`OtherOptions[]`) is deferred to the convergence work. `Linux aarch64` (4.3)
+> still lacks a makerom binary. Line numbers in this document refer to the
+> pre-fix code at `a10138f`.
+
 Every finding was verified by reading the surrounding code. The findings also appear condensed in [Developer Gotchas](developer-gotchas.md); this document is the long form, with severity, mechanism and fix.
 
 **Headline:** unlike [snes9x_3ds](../../snes9x_3ds/docs/code-audit.md), this codebase has real memory-safety defects. There are **three** exploitable-class bugs (a heap overflow reachable from an SD-card file, a format-string injection, and an off-by-one), **two** correctness bugs, **two** resource leaks, and one **unreachable subsystem**. The direct cause of most of them is that no warnings are enabled: `-Wall` alone would have caught four.
